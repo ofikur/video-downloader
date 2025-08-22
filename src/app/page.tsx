@@ -2,13 +2,12 @@
 
 import { useState, Fragment } from 'react';
 
-// Definisikan tipe data untuk hasil yang kita harapkan
 interface DownloadResult {
   status: 'tunnel' | 'redirect' | 'picker';
   url?: string;
   filename?: string;
   picker?: Array<{ type: string; url: string }>;
-  error?: any;
+  error?: unknown;
 }
 
 export default function HomePage() {
@@ -37,7 +36,8 @@ export default function HomePage() {
       const data: DownloadResult = await response.json();
 
       if (!response.ok || data.error) {
-         throw new Error(data.error?.message || 'Failed to process your request.');
+         const errorMessage = (data.error as { message?: string })?.message || 'Failed to process your request.';
+         throw new Error(errorMessage);
       }
       
       setResult(data);
@@ -56,6 +56,7 @@ export default function HomePage() {
 
   return (
     <Fragment>
+      <title>FastSaver - Download Videos Instantly</title>
       <div className="fixed inset-0 z-[-2] bg-gradient-to-br from-gray-950 via-gray-900 to-black"></div>
 
       <main className="flex min-h-screen w-full flex-col items-center justify-center p-4 sm:p-8">
@@ -75,30 +76,16 @@ export default function HomePage() {
               <svg className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
               </svg>
-              <input
-                type="text"
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                placeholder="Paste your video link here..."
-                className="w-full p-4 pl-12 bg-gray-800/60 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
-              />
+              <input type="text" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Paste your video link here..." className="w-full p-4 pl-12 bg-gray-800/60 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all" />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <button
-                onClick={() => handleSubmit('video')}
-                disabled={loading}
-                className="group p-4 flex items-center justify-center gap-2 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg font-semibold text-white hover:scale-105 transition-transform active:scale-95 disabled:bg-gray-600 disabled:hover:scale-100 disabled:cursor-not-allowed"
-              >
+              <button onClick={() => handleSubmit('video')} disabled={loading} className="group p-4 flex items-center justify-center gap-2 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg font-semibold text-white hover:scale-105 transition-transform active:scale-95 disabled:bg-gray-600 disabled:hover:scale-100 disabled:cursor-not-allowed">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z" />
                 </svg>
                 {loading ? 'Processing...' : 'Download Video'}
               </button>
-              <button
-                onClick={() => handleSubmit('audio')}
-                disabled={loading}
-                className="group p-4 flex items-center justify-center gap-2 bg-gray-800/80 border border-gray-700 rounded-lg font-semibold text-white hover:border-pink-500 hover:text-pink-400 transition-colors active:scale-95 disabled:bg-gray-600 disabled:border-gray-600 disabled:hover:text-white disabled:cursor-not-allowed"
-              >
+              <button onClick={() => handleSubmit('audio')} disabled={loading} className="group p-4 flex items-center justify-center gap-2 bg-gray-800/80 border border-gray-700 rounded-lg font-semibold text-white hover:border-pink-500 hover:text-pink-400 transition-colors active:scale-95 disabled:bg-gray-600 disabled:border-gray-600 disabled:hover:text-white disabled:cursor-not-allowed">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 9l10.5-3m0 6.553v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 11-.99-3.467l2.31-.66a2.25 2.25 0 001.632-2.163zm0 0V2.25L9 5.25v10.303m0 0v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 01-.99-3.467l2.31-.66A2.25 2.25 0 009 15.553z" />
                 </svg>
@@ -137,13 +124,7 @@ export default function HomePage() {
                   <h2 className="text-xl font-semibold text-white">Download Ready!</h2>
                 </div>
                 <p className="text-gray-400 mb-5 break-words bg-gray-800/60 p-3 rounded-md font-mono text-sm">{result.filename}</p>
-                <a
-                  href={getDownloadLink()!}
-                  download={result.filename}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full text-center block p-4 bg-gradient-to-r from-emerald-500 to-green-500 rounded-lg font-semibold text-white hover:scale-105 transition-transform active:scale-95"
-                >
+                <a href={getDownloadLink()!} download={result.filename} target="_blank" rel="noopener noreferrer" className="w-full text-center block p-4 bg-gradient-to-r from-emerald-500 to-green-500 rounded-lg font-semibold text-white hover:scale-105 transition-transform active:scale-95">
                   Click Here to Download
                 </a>
               </div>
