@@ -2,10 +2,10 @@
 
 Selamat datang di **FastSaver**, sebuah alat bantu online untuk mengunduh video dari berbagai platform media sosial tanpa watermark. Proyek ini dibuat dengan menggunakan Next.js dan sebuah API downloader eksternal.
 
-#### Halaman utama
-![FastSaver - Halaman Utama](screenshot/halaman-utama.jpg)
-#### Halaman hasil
-![FastSaver - Halaman Hasil](screenshot/halaman-hasil.jpg)
+#### Download Video (tanpa watermark)
+![FastSaver - Mp4 Download](screenshot/mp4-download.png)
+#### Download Audio
+![FastSaver - Mp3 Download](screenshot/mp3-download.png)
 
 ## ✨ Fitur-fitur
 
